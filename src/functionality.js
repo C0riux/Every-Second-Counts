@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             label: document.getElementById('countdownLabel').value.trim(),
             date: document.getElementById('countdownDate').value.trim(),
             time: document.getElementById('countdownTime').value.trim(),
+            format: 'standard'
         };
 
         //dateTime = new Date(formData.date + "T" + formData.time + "Z");
@@ -68,7 +69,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         countdownList.append(createCountdownCard({
             id: newTimer.id,
             label: newTimer.label,
-            endDate: new Date(newTimer.endDate)
+            endDate: new Date(newTimer.endDate),
+            format: newTimer.format
         }));
 
         saveCookie();
@@ -112,7 +114,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             const card = createCountdownCard({
                 id: timer.id,
                 label: timer.label,
-                endDate: new Date(timer.endDate)
+                endDate: new Date(timer.endDate),
+                format: timer.format
             });
 
             //console.log(new Date(timer.endDate));
@@ -130,6 +133,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     //Creates the HTML architecture for displaying preexisting and newly-created countdowns
     //also embeds countdown data into the HTML elements for future use by countdown.js
     function createCountdownCard(countdownData) {
+        //Card Div
         const card = document.createElement('div');
         card.classList.add('countdownCard');
         card.dataset.cardId = countdownData.id;
@@ -146,10 +150,40 @@ document.addEventListener("DOMContentLoaded", async function () {
         moveDownButton.textContent = '>';
         moveDownButton.classList.add('moveDown');
 
+        buttonContainer.append(
+            moveUpButton,
+            moveDownButton
+        );
+
         //Prevents a bug in some browsers where untyped buttons may cause a form submission
         moveUpButton.type = 'button';
         moveDownButton.type = 'button';
 
+        //Format Dropdown
+        const formatSelect = document.createElement('select');
+        formatSelect.classList.add('timerFormat');
+
+        const formats = [
+            {value: "standard", text: "Standard"},
+            {value: "days", text: "Days"},
+            {value: "hours", text: "Hours"},
+            {value: "minutes", text: "Minutes"},
+            {value: "seconds", text: "Seconds"}
+        ];
+
+        formats.forEach(format => {
+            const option = document.createElement('option');
+            option.value = format.value;
+            option.textContent = format.text;
+
+            if (format.value === (countdownData.format)) {
+                option.selected = true;
+            }
+
+            formatSelect.append(option);
+        });
+
+        //Label and Timer
         card.dataset.endDate = countdownData.endDate;
         card.dataset.label = countdownData.label;
 
@@ -160,14 +194,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         secsRemaining.dataset.timerId = countdownData.id;
         secsRemaining.textContent = getSecsRemaining(countdownData.endDate);
         
+        //Card Controls
+        const cardControls = document.createElement('div');
+        cardControls.classList.add('cardControls');
+
+        cardControls.append(
+            formatSelect,
+            buttonContainer
+        );
+        
         card.append(
-            buttonContainer,
+            cardControls,
             label,
             secsRemaining
-        );
-        buttonContainer.append(
-            moveUpButton,
-            moveDownButton
         );
 
         //---CREATECOUNTDOWNCARD EVENTS---
@@ -177,6 +216,18 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         moveDownButton.addEventListener('click', () => {
             moveTimer(countdownData.id, 1);
+        });
+
+        formatSelect.addEventListener('change', () => {
+            const timer = timersArray.find(
+                timer => timer.id === countdownData.id
+            );
+
+            if (!timer) return;
+
+            timer.format = formatSelect.value;
+            saveCookie();
+            updateTimers();
         });
 
         return card;
@@ -202,23 +253,38 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const remaining = getSecsRemaining(new Date(timer.endDate));
 
-            secsRemaining.textContent = formatTime(remaining);
+            secsRemaining.textContent = formatTime(remaining, timer.format || "standard");
         });
     }
 
-    function formatTime(seconds) {
+    function formatTime(seconds, format = "standard") {
         //console.log(seconds);
         seconds = Math.max(0, Math.floor(seconds));
 
-        const hours = Math.floor(seconds / 3600);
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor((seconds % 86400) / 3600);
         const minutes = Math.floor((seconds % 3600) / 60);
         const remainingSeconds = seconds % 60;
 
         //console.log(remainingSeconds)
 
-        return `${String(hours).padStart(2, '0')}:` +
-            `${String(minutes).padStart(2, '0')}:` +
-            `${String(remainingSeconds).padStart(2, '0')}`;
+        switch (format) {
+            case 'days':
+                return days;
+            case 'hours':
+                return Math.floor(seconds / 3600);
+            case 'minutes':
+                return Math.floor(seconds / 60);
+            case 'seconds':
+                console.log("AHHHHH");
+                return seconds;
+            case 'standard':
+            default:
+                return `${String(days).padStart(2, '0')}:` +
+                    `${String(hours).padStart(2, '0')}:` +
+                    `${String(minutes).padStart(2, '0')}:` +
+                    `${String(remainingSeconds).padStart(2, '0')}`;
+        }
     }
 
     function moveTimer(timerId, direction) {
