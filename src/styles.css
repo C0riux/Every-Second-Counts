@@ -72,3 +72,15 @@ header h1 {
     transform: translateY(-4px);
     box-shadow: 0 6px 16px rgba(36, 59, 83, 0.14);
 }
+
+.cardButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+}
+
+.cardButtons button {
+    cursor: pointer;
+    padding: 5px 12px;
+}
