@@ -10,7 +10,7 @@ Every Second Counts is designed for students and professionals who find themselv
 <br><br>
 
 # Screenshot of Website
-![A screenshot of the Every Second Counts website](imgs/Website-1.0.png)
+![A screenshot of the Every Second Counts website](imgs/Website-2.0.png)
 <br><br>
 
 # Setup
@@ -64,11 +64,8 @@ Finally, our Database Layer, instead of a traditional database, will leverage br
 <br><br>
 
 # Testing Approach:
-Functions used within javascript files are copied to their respective test-\[name\] files upon every commit that alters them. New functions that can be tested are added to the exports of said test-\[name\] files.
+Functions used within javascript files are copied to their respective test-\[name\] files upon every commit that alters them. New functions that can be tested are added to the exports of said test-\[name\] files. Testing is accomplished through Jest automation and CI/CD within Github.
 <br><br>
 
 Not all functions can be tested due to their reliance on input to/from HTML elements; such functions are instead tested manually.
 <br><br>
-
-# Current Limitations:
-This webapp is currently under development and is missing multiple core features that will be implemented in future releases, such as: persistence, timer formatting, and timer progression. In addition to adding those functions, I plan to add the ability for users to customize time formats, rearrange timers, assign colors to timers, and change the search engine of the search box.
