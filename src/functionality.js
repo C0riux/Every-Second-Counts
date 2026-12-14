@@ -162,6 +162,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         //Format Dropdown
         const formatSelect = document.createElement('select');
         formatSelect.classList.add('timerFormat');
+        //Comment
 
         const formats = [
             {value: "standard", text: "Standard"},
